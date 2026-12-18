@@ -28,6 +28,16 @@ if os.environ.get("VERCEL"):
             if not connection.introspection.table_names():
                 call_command("migrate", "--noinput", verbosity=0)
                 call_command("seed_products")
+            # Optional: create an admin when credentials are provided via env (not in code).
+            admin_pw = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
+            admin_user = os.environ.get("DJANGO_SUPERUSER_USERNAME", "admin")
+            admin_email = os.environ.get("DJANGO_SUPERUSER_EMAIL", "admin@example.com")
+            if admin_pw:
+                from django.contrib.auth import get_user_model
+
+                User = get_user_model()
+                if not User.objects.filter(username=admin_user).exists():
+                    User.objects.create_superuser(admin_user, admin_email, admin_pw)
             _db_ready.touch()
         except Exception:
             pass
