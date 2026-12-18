@@ -1,4 +1,4 @@
-﻿"""
+"""
 Django settings for ecommerce project.
 
 For more information on this file, see
@@ -76,17 +76,25 @@ WSGI_APPLICATION = 'ecommerce.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# On Vercel the filesystem is read-only except /tmp, so use a temp DB there.
-_db_name = BASE_DIR / 'db.sqlite3'
-if os.environ.get('VERCEL'):
-    _db_name = Path('/tmp/db.sqlite3')
+# Prefer DATABASE_URL (Neon/Postgres) when provided; fall back to SQLite.
+_database_url = os.environ.get('DATABASE_URL', '').strip()
+if _database_url:
+    import dj_database_url
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': _db_name,
+    DATABASES = {
+        'default': dj_database_url.parse(_database_url, conn_max_age=0, ssl_require=True),
     }
-}
+else:
+    # On Vercel the filesystem is read-only except /tmp, so use a temp DB there.
+    _db_name = BASE_DIR / 'db.sqlite3'
+    if os.environ.get('VERCEL'):
+        _db_name = Path('/tmp/db.sqlite3')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': _db_name,
+        }
+    }
 
 
 # Password validation
@@ -141,3 +149,4 @@ LOGOUT_REDIRECT_URL = '/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
