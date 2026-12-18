@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | Log in{% endblock %}
+
+{% block content %}
+<section class="page-section auth-page" aria-labelledby="login-title">
+  <div class="container">
+    <div class="auth-shell">
+      <aside class="auth-art reveal">
+        <span class="kicker kicker-on-dark">Members account · 01</span>
+        <h2 class="auth-art-title">Welcome <span class="auth-outline">back.</span></h2>
+        <p>Your cart and orders are right where you left them. Sign in to keep your edit saved and pick up where you stopped.</p>
+        <ul class="auth-points">
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Your cart is saved to your account</li>
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Live stock checked when you order</li>
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Every order stays easy to revisit</li>
+        </ul>
+        <div class="auth-quote">
+          <svg class="icon icon-fill" aria-hidden="true"><use href="#i-star"/></svg>
+          <p>Fewer, better things. A checkout that respects your time.</p>
+        </div>
+        <span class="auth-art-mark" aria-hidden="true">✳</span>
+      </aside>
+
+      <section class="auth-panel reveal" style="--i: 1">
+        <header class="auth-panel-head">
+          <span class="kicker">Account access</span>
+          <h1 id="login-title">Log in</h1>
+          <p>Enter your username and password to pick up where you left off.</p>
+        </header>
+
+        <form method="post" action="{% url 'login' %}" class="form-grid" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-error" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+              <div>{{ form.non_field_errors }}</div>
+            </div>
+          {% endif %}
+          <div class="field">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary btn-lg btn-block" type="submit">
+            Log in
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </button>
+        </form>
+
+        <p class="form-footer">New to ShopSmart? <a href="{% url 'register' %}">Create an account</a></p>
+        <p class="auth-trust">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          Protected by CSRF-safe forms and Django authentication.
+        </p>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

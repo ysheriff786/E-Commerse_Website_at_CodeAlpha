@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | {{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="page-section" data-category="{{ product.category }}" aria-labelledby="detail-title">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      <a href="{% url 'home' %}?category={{ product.category|urlencode }}#shop">{{ product.category }}</a>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <div class="detail-shell" id="product-detail">
+      <div class="detail-gallery reveal">
+        <div class="detail-frame">
+          {% if product.display_image %}
+            <img class="detail-image" src="{{ product.display_image }}" alt="{{ product.name }}" width="900" height="900">
+          {% else %}
+            <div class="media-placeholder" aria-hidden="true">
+              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+            </div>
+          {% endif %}
+          {% if product.is_featured %}
+            <span class="badge-float badge-accent">Bestseller</span>
+          {% endif %}
+          <span class="detail-image-caption">ShopSmart edit · {{ product.category }}</span>
+        </div>
+        <div class="detail-gallery-bar">
+          <div class="detail-assurance">
+            <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Curated quality</span>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Live stock</span>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Secure checkout</span>
+          </div>
+          <span class="detail-sku">SKU SS-{{ product.id|stringformat:"04d" }}</span>
+        </div>
+      </div>
+
+      <div class="detail-buy reveal" style="--i: 1">
+        <div class="detail-meta-row">
+          <span class="product-cat">{{ product.category }}</span>
+          <span class="rating-inline">
+            <svg class="icon icon-fill" aria-hidden="true"><use href="#i-star"/></svg>
+            {{ product.rating|floatformat:1 }}
+            <span>({{ product.review_count }} reviews)</span>
+          </span>
+        </div>
+
+        <h1 class="detail-title" id="detail-title">{{ product.name }}</h1>
+        <p class="detail-desc">{{ product.description }}</p>
+
+        <div class="detail-price-row">
+          <span class="detail-price">${{ product.price }}</span>
+          {% if product.stock_quantity == 0 %}
+            <span class="stock-pill out"><span class="dot" aria-hidden="true"></span>Out of stock</span>
+          {% elif product.stock_quantity <= 5 %}
+            <span class="stock-pill low"><span class="dot" aria-hidden="true"></span>Only {{ product.stock_quantity }} left</span>
+          {% else %}
+            <span class="stock-pill in"><span class="dot" aria-hidden="true"></span>In stock · {{ product.stock_quantity }} available</span>
+          {% endif %}
+        </div>
+
+        {% if product.stock_quantity > 0 %}
+          <div class="purchase-row">
+            <div class="qty-stepper" data-qty-stepper>
+              <button type="button" data-qty-step="-1" aria-label="Decrease quantity">
+                <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+              </button>
+              <label class="sr-only" for="detail-qty">Quantity</label>
+              <input id="detail-qty" type="number" min="1" max="{{ product.stock_quantity }}" value="1" inputmode="numeric">
+              <button type="button" data-qty-step="1" aria-label="Increase quantity">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-primary btn-lg btn-add-main" id="detail-add" type="button" data-add-to-cart="{{ product.id }}" data-quantity-input="detail-qty">
+              <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+              <span>Add to cart</span>
+            </button>
+          </div>
+          <div class="detail-secondary">
+            <a class="text-link" href="{% url 'cart' %}">View cart <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            <span class="stock-note">Stock is verified again when you place your order.</span>
+          </div>
+        {% else %}
+          <div class="callout callout-warn">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+            <span>This piece is currently out of stock. Check back soon or explore similar picks below.</span>
+          </div>
+          <a class="btn btn-secondary" href="{% url 'home' %}#shop">Browse other products</a>
+        {% endif %}
+
+        <ul class="trust-list">
+          <li>
+            <span class="trust-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div>
+              <strong>Secure account checkout</strong>
+              <span>Your cart and orders stay tied to your account and protected on every form.</span>
+            </div>
+          </li>
+          <li>
+            <span class="trust-icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span>
+            <div>
+              <strong>Live stock, confirmed at checkout</strong>
+              <span>We recheck availability and confirm your total before your order is saved.</span>
+            </div>
+          </li>
+          <li>
+            <span class="trust-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <div>
+              <strong>Every order, easy to revisit</strong>
+              <span>Order details and item snapshots stay in your order history.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="detail-extra" aria-label="Product details">
+      <div class="info-card">
+        <span class="info-index">01 / Details</span>
+        <h2>About this piece</h2>
+        <p>{{ product.description }}</p>
+        <dl class="spec-grid">
+          <div class="spec-tile"><dt>Category</dt><dd>{{ product.category }}</dd></div>
+          <div class="spec-tile"><dt>SKU</dt><dd>SS-{{ product.id|stringformat:"04d" }}</dd></div>
+          <div class="spec-tile"><dt>Price</dt><dd>${{ product.price }} USD</dd></div>
+          <div class="spec-tile"><dt>Availability</dt><dd>{{ product.stock_quantity }} in stock</dd></div>
+        </dl>
+      </div>
+      <div class="info-card info-card-accent">
+        <span class="info-index">02 / Our take</span>
+        <h2>Why it made the edit</h2>
+        <p>We look for pieces that earn their place: simple to use, pleasant to own, and built to fit into a routine rather than complicate it.</p>
+        <ul class="check-list">
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Chosen for everyday usefulness, not shelf appeal alone</li>
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Priced clearly, with your total confirmed before you order</li>
+          <li><span class="check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Stock counts update automatically as orders are placed</li>
+        </ul>
+      </div>
+    </section>
+
+    {% if related_products %}
+      <section class="related" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Keep browsing</span>
+            <h2 id="related-title">More from {{ product.category }}</h2>
+          </div>
+          <a class="text-link" href="{% url 'home' %}?category={{ product.category|urlencode }}#shop">
+            View all
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+        <div class="product-grid related-grid">
+          {% for related in related_products %}
+            {% include 'partials/product_card.html' with product=related reveal=True reveal_index=forloop.counter0 %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

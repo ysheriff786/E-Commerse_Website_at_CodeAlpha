@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | Considered everyday essentials{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div class="hero-copy reveal">
+      <span class="kicker">01 — The edit</span>
+      <h1 id="hero-title">Things worth <span class="hero-hl">keeping.</span> <span class="hero-outline">Every day.</span></h1>
+      <p class="hero-lede">From desk upgrades to daily carry, every piece in our edit is chosen for how it looks, how it lasts, and how little friction it adds to your day.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#shop">
+          Explore the collection
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'home' %}?category=Electronics#shop">Shop electronics</a>
+      </div>
+      <dl class="hero-proof">
+        <div>
+          <dt>{{ product_total }}</dt>
+          <dd>curated products</dd>
+        </div>
+        <div>
+          <dt>{{ avg_rating|floatformat:1 }}<span>/5</span></dt>
+          <dd>average rating</dd>
+        </div>
+        <div>
+          <dt>{{ category_count }}</dt>
+          <dd>focused categories</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-stage reveal" style="--i: 2">
+      {% if featured %}
+        <article class="stage-poster" data-category="{{ featured.category }}">
+          <div class="stage-top">
+            <span class="pill pill-accent">Editor's pick</span>
+            <span class="stage-index">01 / {{ product_total }}</span>
+          </div>
+
+          <div class="stage-visual">
+            <a class="stage-media" href="{% url 'product_detail' featured.id %}" aria-label="View {{ featured.name }}">
+              {% if featured.display_image %}
+                <img src="{{ featured.display_image }}" alt="{{ featured.name }}" width="720" height="720">
+              {% else %}
+                <span class="media-placeholder" aria-hidden="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+                </span>
+              {% endif %}
+            </a>
+          </div>
+
+          <div class="stage-ticket">
+            <div class="stage-price-sticker" aria-label="Price ${{ featured.price }}">
+              <span>Price</span>
+              <strong>${{ featured.price }}</strong>
+            </div>
+
+            <div class="stage-heading">
+              <span class="product-cat">{{ featured.category }}</span>
+              <h2>{{ featured.name }}</h2>
+            </div>
+
+            <div class="stage-facts">
+              <div class="stage-fact stage-fact-dateline">
+                <strong>{{ featured.rating|floatformat:1 }} ★</strong>
+                <span>{{ featured.review_count }} reviews · In stock: {{ featured.stock_quantity }}</span>
+              </div>
+            </div>
+
+            <a class="btn btn-primary btn-block stage-btn" href="{% url 'product_detail' featured.id %}">
+              View product
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+
+          <div class="stage-rail">
+            <span class="stage-rail-label">Shop by category</span>
+            <span class="stage-dots" aria-hidden="true">
+              {% for category in nav_categories %}
+                <i data-category="{{ category }}"></i>
+              {% endfor %}
+            </span>
+            <strong class="stage-rail-note">{{ category_count }} categories, zero filler.</strong>
+          </div>
+        </article>
+      {% else %}
+        <div class="stage-poster stage-poster-empty">
+          <span class="pill pill-accent">Coming soon</span>
+          <h2>Your next favorite thing is on its way.</h2>
+          <p>New essentials are being added to the collection.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="promises-section" aria-label="Why shop with ShopSmart">
+  <div class="container">
+    <div class="promises reveal">
+      <article class="promise">
+        <div class="promise-top">
+          <span class="promise-num">01</span>
+          <span class="promise-icon" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+        </div>
+        <strong>Curated, not crowded</strong>
+        <span>A tight edit of useful pieces we would buy ourselves.</span>
+      </article>
+      <article class="promise">
+        <div class="promise-top">
+          <span class="promise-num">02</span>
+          <span class="promise-icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span>
+        </div>
+        <strong>Live stock, no surprises</strong>
+        <span>Every order is checked against real inventory before it is saved.</span>
+      </article>
+      <article class="promise">
+        <div class="promise-top">
+          <span class="promise-num">03</span>
+          <span class="promise-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
+        </div>
+        <strong>A checkout that just works</strong>
+        <span>One clear review step, with your order history kept in your account.</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="category-showcase" aria-label="Browse by category">
+  <div class="container">
+    <div class="category-tiles">
+      {% for category in nav_categories %}
+        <a class="category-tile reveal" data-category="{{ category }}" style="--i: {{ forloop.counter0 }}" href="{% url 'home' %}?category={{ category|urlencode }}#shop">
+          <span class="category-tile-num">0{{ forloop.counter }}</span>
+          <span class="category-tile-name">{{ category }}</span>
+          <span class="category-tile-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="catalog" id="shop" aria-labelledby="catalog-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">02 — Collection</span>
+        <h2 id="catalog-title">
+          {% if query %}Search <span class="outline">results</span>{% elif selected_category %}{{ selected_category }} <span class="outline">picks</span>{% else %}The everyday <span class="outline">edit</span>{% endif %}
+        </h2>
+        <p>
+          {{ product_count }} product{{ product_count|pluralize }}
+          {% if query %} matching &ldquo;{{ query }}&rdquo;{% elif selected_category %} in {{ selected_category }}{% else %} across {{ category_count }} focused categories{% endif %}.
+        </p>
+      </div>
+
+      <form class="sort-form" method="get" action="{% url 'home' %}#shop">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <label for="sort-select">Sort by</label>
+        <select id="sort-select" name="sort" data-auto-submit>
+          <option value="featured"{% if sort == 'featured' %} selected{% endif %}>Featured</option>
+          <option value="price_asc"{% if sort == 'price_asc' %} selected{% endif %}>Price: low to high</option>
+          <option value="price_desc"{% if sort == 'price_desc' %} selected{% endif %}>Price: high to low</option>
+          <option value="newest"{% if sort == 'newest' %} selected{% endif %}>Newest</option>
+        </select>
+        <noscript><button class="btn btn-secondary btn-sm" type="submit">Apply</button></noscript>
+      </form>
+    </div>
+
+    {% if query %}
+      <div class="filter-banner">
+        <span>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          Showing matches for &ldquo;{{ query }}&rdquo;
+        </span>
+        <a href="{% url 'home' %}{% if selected_category %}?category={{ selected_category|urlencode }}{% endif %}#shop">Clear search</a>
+      </div>
+    {% endif %}
+
+    <div class="catalog-layout">
+      <aside class="filter-rail" aria-label="Filter by category">
+        <div class="rail-search">
+          <form class="catalog-search" method="get" action="{% url 'home' %}#shop" role="search">
+            <label class="sr-only" for="catalog-search">Search products</label>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="catalog-search" name="q" type="search" value="{{ query|default:'' }}" placeholder="Search the edit…" autocomplete="off">
+            <button type="submit" aria-label="Search">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+          </form>
+        </div>
+        <span class="rail-head">Categories</span>
+        <div class="rail-list">
+          <a class="rail-link{% if not selected_category %} is-active{% endif %}" data-category="All" href="{% url 'home' %}{% if query %}?q={{ query|urlencode }}{% endif %}#shop">
+            <span class="rail-name"><i class="rail-dot" aria-hidden="true"></i>All products</span>
+            <span class="rail-count">{{ product_total }}</span>
+          </a>
+          {% for category in categories %}
+            <a class="rail-link{% if selected_category == category %} is-active{% endif %}" data-category="{{ category }}" href="{% url 'home' %}?category={{ category|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}#shop">
+              <span class="rail-name"><i class="rail-dot" aria-hidden="true"></i>{{ category }}</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          {% endfor %}
+        </div>
+        <div class="rail-note">
+          <span class="rail-note-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <p>Live stock is verified again at checkout.</p>
+        </div>
+      </aside>
+
+      <div class="catalog-main">
+        <div class="product-grid" id="product-grid">
+          {% for product in products %}
+            {% include 'partials/product_card.html' with product=product reveal=True reveal_index=forloop.counter0 %}
+          {% empty %}
+            <div class="empty-panel">
+              <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+              <h3>Nothing matches just yet</h3>
+              <p>Try a broader search or browse the full collection. The right thing is probably a click away.</p>
+              <div class="empty-actions">
+                <a class="btn btn-primary" href="{% url 'home' %}#shop">Browse all products</a>
+                {% if query %}<a class="btn btn-ghost" href="{% url 'home' %}{% if selected_category %}?category={{ selected_category|urlencode }}{% endif %}#shop">Clear search</a>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="statement" aria-labelledby="promo-title">
+  <div class="container">
+    <div class="statement-card reveal">
+      <div class="statement-grid">
+        <div class="statement-copy">
+          <span class="kicker kicker-on-dark">The ShopSmart standard</span>
+          <h2 id="promo-title">Fewer, better things. <span class="outline">Zero friction.</span></h2>
+        </div>
+        <div class="statement-side">
+          <p>We keep the shelves tight: useful, well-made pieces we would happily use ourselves, backed by real-time stock and a checkout that respects your time.</p>
+          <a class="btn btn-light btn-lg" href="#shop">
+            Browse the collection
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+      </div>
+      <span class="statement-mark" aria-hidden="true">✳</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

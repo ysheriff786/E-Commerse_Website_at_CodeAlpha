@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | My orders{% endblock %}
+
+{% block content %}
+<section class="page-section" aria-labelledby="orders-title">
+  <div class="container">
+    <header class="page-head">
+      <div class="page-head-copy">
+        <span class="kicker">03 — Account ledger</span>
+        <h1 id="orders-title">My <span class="outline">orders</span></h1>
+        <p>Every order you place is saved here, so it is easy to check what you bought, when it was confirmed, and what it cost.</p>
+      </div>
+      <a class="btn btn-ghost btn-lg" href="{% url 'home' %}#shop">
+        <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+        Continue shopping
+      </a>
+    </header>
+
+    {% if orders %}
+      <div class="orders-overview">
+        <div class="stat-card reveal">
+          <span class="stat-label">Orders placed</span>
+          <strong class="stat-value">{{ orders|length }}</strong>
+        </div>
+        <div class="stat-card reveal" style="--i: 1">
+          <span class="stat-label">Lifetime total</span>
+          <strong class="stat-value">${{ total_spent }}</strong>
+        </div>
+        <div class="stat-card stat-card-accent reveal" style="--i: 2">
+          <span class="stat-label">Latest order</span>
+          <strong class="stat-value">#{{ latest_order.id }}</strong>
+          <span class="stat-meta">{{ latest_order.created_at|date:"M j, Y · H:i" }}</span>
+        </div>
+      </div>
+
+      <div class="orders-list">
+        {% for order in orders %}
+          <article class="order-card reveal{% if forloop.first %} is-latest{% endif %}" style="--i: {{ forloop.counter0 }}">
+            <header class="order-head">
+              <div class="order-heading">
+                <span class="order-id">Order #{{ order.id }}</span>
+                {% if forloop.first %}<span class="pill pill-accent">Latest</span>{% endif %}
+                <span class="status status-{{ order.status }}">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  {{ order.get_status_display }}
+                </span>
+              </div>
+              <div class="order-meta">
+                <span>Placed {{ order.created_at|date:"M j, Y · H:i" }}</span>
+                <span>{{ order.items.all|length }} line{{ order.items.all|length|pluralize }}</span>
+                {% if order.confirmation_code %}<span>Code: {{ order.confirmation_code }}</span>{% endif %}
+                {% if order.recipient %}<span>Deliver to: {{ order.recipient }}, {{ order.address_line }}, {{ order.city }}, {{ order.postal_code }}, {{ order.country }}</span>{% endif %}
+              </div>
+            </header>
+
+            <ul class="order-items">
+              {% for item in order.items.all %}
+                <li class="order-item">
+                  <span class="order-item-name">
+                    <strong>{{ item.product_name }}</strong>
+                    <span>{{ item.quantity }} × ${{ item.unit_price }}</span>
+                  </span>
+                  <span class="order-item-total">${{ item.line_total }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+
+            {% if order.status != 'cancelled' %}
+              <form method="post" action="{% url 'reject_order' order.id %}" class="reject-form">
+                {% csrf_token %}
+                <button class="btn btn-ghost btn-sm" type="submit">Reject order</button>
+              </form>
+            {% endif %}
+
+            <footer class="order-foot">
+              <span class="order-foot-note">Prices captured when this order was confirmed.</span>
+              <span class="order-total"><span>Total</span> ${{ order.total_amount }}</span>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span>
+        <span class="kicker">A clean slate</span>
+        <h2>No orders yet</h2>
+        <p>When you place your first order, it will show up here with its items, status and total. Your cart is waiting whenever you are ready.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary btn-lg" href="{% url 'home' %}#shop">Start shopping</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'cart' %}">View your cart</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

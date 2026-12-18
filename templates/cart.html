@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | Your cart{% endblock %}
+
+{% block content %}
+<section class="page-section" aria-labelledby="cart-title">
+  <div class="container">
+    <div class="page-head">
+      <div class="page-head-copy">
+        <span class="kicker">Step 01 — Your bag</span>
+        <h1 id="cart-title">Your <span class="outline">cart</span></h1>
+        <p>Give everything a quick once-over, adjust quantities, and head to checkout when you are ready.</p>
+      </div>
+      <ol class="steps" aria-label="Checkout progress">
+        <li class="step is-active" aria-current="step"><span class="step-num">1</span>Cart</li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">2</span>Checkout</li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">3</span>Confirmation</li>
+      </ol>
+    </div>
+
+    {% if cart_items %}
+      <div class="split-layout">
+        <section class="panel" aria-label="Cart items">
+          <div class="panel-head">
+            <h2>{{ cart_count }} item{{ cart_count|pluralize }} in your cart</h2>
+            <a class="text-link" href="{% url 'home' %}#shop">
+              Add more
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+            </a>
+          </div>
+
+          {% for item in cart_items %}
+            <article class="cart-item" data-category="{{ item.product.category }}">
+              <a class="cart-thumb-link" href="{% url 'product_detail' item.product.id %}" aria-label="View {{ item.product.name }}">
+                {% if item.product.display_image %}
+                  <img src="{{ item.product.display_image }}" alt="{{ item.product.name }}" width="192" height="192" loading="lazy">
+                {% else %}
+                  <span class="media-placeholder" aria-hidden="true"><svg class="icon"><use href="#i-bag"/></svg></span>
+                {% endif %}
+              </a>
+              <div class="cart-info">
+                <span class="product-cat">{{ item.product.category }}</span>
+                <h3><a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a></h3>
+                <p class="cart-unit">${{ item.product.price }} each · {{ item.product.stock_quantity }} in stock</p>
+                <div class="cart-actions">
+                  <form method="post" action="{% url 'cart_update' item.id %}" class="qty-form">
+                    {% csrf_token %}
+                    <div class="qty-stepper qty-stepper-sm" data-qty-stepper>
+                      <button type="button" data-qty-step="-1" aria-label="Decrease quantity for {{ item.product.name }}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+                      </button>
+                      <label class="sr-only" for="qty-{{ item.id }}">Quantity for {{ item.product.name }}</label>
+                      <input id="qty-{{ item.id }}" name="quantity" type="number" min="1" max="{{ item.product.stock_quantity }}" value="{{ item.quantity }}" inputmode="numeric">
+                      <button type="button" data-qty-step="1" aria-label="Increase quantity for {{ item.product.name }}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                      </button>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="submit">Update</button>
+                  </form>
+                  <form method="post" action="{% url 'cart_remove' item.id %}" class="remove-form">
+                    {% csrf_token %}
+                    <button class="btn-remove" type="submit" aria-label="Remove {{ item.product.name }} from cart">
+                      <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+                      Remove
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <div class="cart-line-total">${{ item.line_total }}</div>
+            </article>
+          {% endfor %}
+        </section>
+
+        <aside class="panel summary-panel" aria-label="Order summary">
+          <span class="summary-kicker">Order summary</span>
+          <h2 class="summary-title">The total</h2>
+          <div class="summary-row">
+            <span>Items ({{ cart_count }})</span>
+            <span>${{ total }}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>${{ total }}</span>
+          </div>
+          <p class="summary-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            Stock and prices are verified one more time when you place your order.
+          </p>
+          <a class="btn btn-primary btn-lg btn-block" href="{% url 'checkout' %}">
+            Proceed to checkout
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <a class="btn btn-ghost btn-block" href="{% url 'home' %}#shop">Continue shopping</a>
+          <p class="secure-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            Secure, account-protected checkout
+          </p>
+        </aside>
+      </div>
+    {% else %}
+      <div class="panel empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-bag"/></svg></span>
+        <span class="kicker">Nothing here yet</span>
+        <h2>Your cart is feeling light</h2>
+        <p>Once you find something you like, it will wait for you here. Your cart is saved to your account.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary btn-lg" href="{% url 'home' %}#shop">Browse the collection</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'order_history' %}">View past orders</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

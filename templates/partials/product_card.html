@@ -1,0 +1,43 @@
+<article class="product-card{% if reveal %} reveal{% endif %}" data-category="{{ product.category }}"{% if reveal %} style="--i: {{ reveal_index }}"{% endif %}>
+  <a class="product-media" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
+    {% if product.display_image %}
+      <img src="{{ product.display_image }}" alt="{{ product.name }}" loading="lazy" width="600" height="450">
+    {% else %}
+      <span class="media-placeholder" aria-hidden="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+      </span>
+    {% endif %}
+    <span class="product-badges">
+      {% if product.is_featured %}
+        <span class="badge-float badge-accent">Bestseller</span>
+      {% endif %}
+      {% if product.stock_quantity == 0 %}
+        <span class="badge-float sold-out">Sold out</span>
+      {% elif product.stock_quantity <= 5 %}
+        <span class="badge-float badge-stock">Only {{ product.stock_quantity }} left</span>
+      {% endif %}
+    </span>
+  </a>
+  <div class="product-body">
+    <div class="product-meta">
+      <span class="product-cat">{{ product.category }}</span>
+      <span class="rating-inline">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="#i-star"/></svg>
+        {{ product.rating|floatformat:1 }} <span>({{ product.review_count }})</span>
+      </span>
+    </div>
+    <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
+    <p>{{ product.description|truncatechars:92 }}</p>
+    <div class="product-foot">
+      <span class="price">${{ product.price }}</span>
+      {% if product.stock_quantity > 0 %}
+        <button class="add-btn" type="button" data-add-to-cart="{{ product.id }}" data-quantity="1" aria-label="Add {{ product.name }} to cart">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span>Add</span>
+        </button>
+      {% else %}
+        <span class="stock-note out">Out of stock</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

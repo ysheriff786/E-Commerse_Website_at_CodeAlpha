@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}ShopSmart | Checkout{% endblock %}
+
+{% block content %}
+<section class="page-section" aria-labelledby="checkout-title">
+  <div class="container">
+    <div class="page-head">
+      <div class="page-head-copy">
+        <span class="kicker">Step 02 — Almost yours</span>
+        <h1 id="checkout-title">Check<span class="outline">out</span></h1>
+        <p>One last look before we confirm your order. Stock and prices are checked again when you place it.</p>
+      </div>
+      <ol class="steps" aria-label="Checkout progress">
+        <li class="step is-done"><span class="step-num"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Cart</li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li class="step is-active" aria-current="step"><span class="step-num">2</span>Checkout</li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">3</span>Confirmation</li>
+      </ol>
+    </div>
+
+    {% if cart_items %}
+      <div class="split-layout">
+        <section class="panel" aria-labelledby="confirm-title">
+          <div class="panel-head">
+            <div>
+              <h2 id="confirm-title">Confirm your order</h2>
+              <p class="panel-sub">You are signed in as <strong>{{ user.username }}</strong>. Your order will appear in your order history right after it is placed.</p>
+            </div>
+            <span class="pill pill-soft">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              Secure
+            </span>
+          </div>
+
+          <ul class="checkout-items" aria-label="Items in this order">
+            {% for item in cart_items %}
+              <li class="checkout-item" data-category="{{ item.product.category }}">
+                <span class="checkout-thumb" aria-hidden="true">
+                  {% if item.product.display_image %}
+                    <img src="{{ item.product.display_image }}" alt="" width="128" height="128" loading="lazy">
+                  {% else %}
+                    <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+                  {% endif %}
+                </span>
+                <span class="checkout-item-info">
+                  <span class="product-cat">{{ item.product.category }}</span>
+                  <strong>{{ item.product.name }}</strong>
+                  <span class="cart-unit">Qty {{ item.quantity }} · ${{ item.product.price }} each</span>
+                </span>
+                <span class="checkout-item-price">${{ item.line_total }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="checkout-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>
+            <p>Orders are placed without a card form in this build. We verify stock, total the order from current prices, reserve your items, and clear your cart in one transaction.</p>
+          </div>
+
+          <form method="post" action="{% url 'checkout' %}" class="checkout-actions" data-submit-once>
+            {% csrf_token %}
+            <div class="form-row">
+              <div class="field">
+                <label for="id_recipient">Recipient</label>
+                <input id="id_recipient" name="recipient" type="text" required>
+              </div>
+              <div class="field">
+                <label for="id_phone">Phone</label>
+                <input id="id_phone" name="phone" type="tel" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="id_address_line">Address</label>
+              <input id="id_address_line" name="address_line" type="text" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="id_city">City</label>
+                <input id="id_city" name="city" type="text" required>
+              </div>
+              <div class="field">
+                <label for="id_postal_code">Postal code</label>
+                <input id="id_postal_code" name="postal_code" type="text" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="id_country">Country</label>
+              <input id="id_country" name="country" type="text" required>
+            </div>
+            <button class="btn btn-primary btn-lg" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Place order</span>
+            </button>
+            <a class="btn btn-ghost btn-lg" href="{% url 'cart' %}">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+              Back to cart
+            </a>
+          </form>
+        </section>
+
+        <aside class="panel summary-panel" aria-label="Order summary">
+          <span class="summary-kicker">Order summary</span>
+          <h2 class="summary-title">The total</h2>
+          <div class="summary-row">
+            <span>Subtotal ({{ cart_count }} item{{ cart_count|pluralize }})</span>
+            <span>${{ total }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery</span>
+            <span class="summary-free">Free</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total due</span>
+            <span>${{ total }}</span>
+          </div>
+          <p class="summary-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            Protected by form security checks and live stock verification.
+          </p>
+          <a class="btn btn-ghost btn-block" href="{% url 'home' %}#shop">Keep browsing</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="panel empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-bag"/></svg></span>
+        <span class="kicker">Nothing to check out</span>
+        <h2>Your cart is empty</h2>
+        <p>Add something you like and it will be ready here when you are.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary btn-lg" href="{% url 'home' %}#shop">Browse the collection</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'order_history' %}">View past orders</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
